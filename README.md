@@ -4,7 +4,7 @@ Objectif : entraîner une régression logistique, sauvegarder le modèle, puis l
 
 ## Les fichiers
 
-- `data/customer_churn.csv` : les données complètes (900 clients).
+- `data/customer_churn.csv` : les données de 900 clients, sans la colonne Total_Purchase.
 - `train.py` : entraîne le modèle et le sauvegarde.
 - `model/churn.pkl` : le modèle déjà entraîné.
 - `app.py` : charge le modèle et renvoie une prédiction.
@@ -27,7 +27,7 @@ Lire les quatre étapes de `train.py`, puis lancer :
 python train.py
 ```
 
-Le modèle apprend à partir de cinq colonnes numériques. `max_iter=10000` laisse au calcul suffisamment d'itérations pour converger. Le fichier `model/churn.pkl` est créé ou remplacé.
+Le modèle apprend à partir de quatre colonnes numériques. Le modèle est sauvegardé avec `joblib.dump` dans `model/churn.pkl`. Flask le charge avec `joblib.load`.
 
 Pour ce premier TP, on utilise toutes les données pour l'entraînement. On ne mesure donc pas la performance sur de nouveaux clients. La séparation entraînement/test sera une étape ultérieure.
 
@@ -48,12 +48,12 @@ Dans un second terminal :
 ```bash
 curl -X POST http://127.0.0.1:5000/predict \
   -H 'Content-Type: application/json' \
-  -d '{"Age":42,"Total_Purchase":11066.8,"Account_Manager":0,"Years":7.22,"Num_Sites":8}'
+  -d '{"Age":42,"Account_Manager":0,"Years":7.22,"Num_Sites":8}'
 ```
 
 La réponse est un JSON : `{"churn":0}` ou `{"churn":1}`.
 
-Le code suppose que la requête contient les cinq champs numériques de l'exemple. Il est volontairement limité à un exercice local. Arrêter Flask avec Ctrl+C et le redémarrer après un nouvel entraînement. Charger uniquement le fichier pickle fourni ou créé par votre script.
+Le code suppose que la requête contient les quatre champs numériques de l'exemple. Il est volontairement limité à un exercice local. Arrêter Flask avec Ctrl+C et le redémarrer après un nouvel entraînement. Charger uniquement le modèle fourni ou créé par votre script.
 
 ## À faire
 

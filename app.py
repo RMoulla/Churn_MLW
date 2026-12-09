@@ -1,10 +1,9 @@
-import pickle
+import joblib
 import pandas as pd
 from flask import Flask, request, jsonify
 
 # 1. Charger le modèle entraîné
-with open('model/churn.pkl', 'rb') as fichier:
-    model = pickle.load(fichier)
+model = joblib.load('model/churn.pkl')
 
 app = Flask(__name__)
 
@@ -13,7 +12,7 @@ app = Flask(__name__)
 def predict():
     client = request.get_json()
     X = pd.DataFrame([client])
-    X = X[['Age', 'Total_Purchase', 'Account_Manager', 'Years', 'Num_Sites']]
+    X = X[['Age', 'Account_Manager', 'Years', 'Num_Sites']]
     prediction = model.predict(X)
     return jsonify({'churn': int(prediction[0])})
 
