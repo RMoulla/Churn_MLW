@@ -27,7 +27,7 @@ Lire les quatre étapes de `train.py`, puis lancer :
 python train.py
 ```
 
-Le modèle apprend à partir de quatre colonnes numériques. Le modèle est sauvegardé avec `joblib.dump` dans `model/churn.pkl`. Flask le charge avec `joblib.load`.
+Le pipeline applique `StandardScaler` aux quatre colonnes numériques puis entraîne une régression logistique. Le scaler et le modèle sont sauvegardés ensemble avec `joblib.dump` dans `model/churn.pkl`. Flask charge ce pipeline avec `joblib.load` : `predict` applique automatiquement la même standardisation aux nouveaux clients.
 
 Pour ce premier TP, on utilise toutes les données pour l'entraînement. On ne mesure donc pas la performance sur de nouveaux clients. La séparation entraînement/test sera une étape ultérieure.
 

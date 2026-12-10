@@ -4,7 +4,7 @@ import train  # Exécute l'entraînement et sauvegarde le modèle
 
 def test_model_is_trained():
     # Le modèle a appris un coefficient pour chacune des quatre variables
-    assert train.model.coef_.shape == (1, 4)
+    assert train.model[-1].coef_.shape == (1, 4)
 
 
 def test_saved_model_predicts():
