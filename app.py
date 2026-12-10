@@ -6,7 +6,7 @@ import numpy as np
 model = joblib.load('model/churn.pkl')
 
 # Initialiser l'application Flask
-app = Flask(__name__)
+app = Flask(__name__) 
 
 # Afficher l'interface utilisateur
 @app.route('/', methods=['GET'])
