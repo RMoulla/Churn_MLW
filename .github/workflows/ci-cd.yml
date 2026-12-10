@@ -11,25 +11,20 @@ permissions:
 jobs:
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v6
 
-      - name: Construire l'image une seule fois
-        run: docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t churn .
+      - name: Construire l'image
+        run: docker build -t ghcr.io/rmoulla/churn_mlw:latest .
 
-      - name: Exécuter les quatre tests dans Docker
-        run: docker run --rm churn python -m pytest -v tests/
+      - name: Tester l'image
+        run: docker run --rm ghcr.io/rmoulla/churn_mlw:latest python -m pytest -v tests/
 
-      # Publier une fois les tests réussis
-      - name: Publier l'image testée sur GitHub Container Registry
+      - name: Se connecter à GHCR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag churn "$IMAGE:$GITHUB_SHA"
-          docker tag churn "$IMAGE:latest"
-          docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publier l'image
+        run: docker push ghcr.io/rmoulla/churn_mlw:latest
