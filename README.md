@@ -77,7 +77,7 @@ Le répertoire `tests/` contient quatre tests :
 - `tests/test_app.py` : vérifier l'affichage du formulaire et la réponse de prédiction.
 - `tests/test_train.py` : vérifier que `train.py` sauvegarde une régression logistique entraînée sur quatre variables, puis que le modèle rechargé prédit les résultats attendus.
 
-Les tests de l'application utilisent `app.test_client()`, sans démarrer de serveur ni ouvrir de port. Les tests de l'entraînement exécutent `train.py` dans un dossier temporaire : le modèle du projet n'est pas écrasé. La fixture pytest prépare ce dossier avant chaque test d'entraînement.
+Les tests de l'application utilisent `app.test_client()`, sans démarrer de serveur ni ouvrir de port. Dans `tests/test_train.py`, `import train` exécute l'entraînement et sauvegarde le modèle. Les deux tests vérifient ensuite les coefficients appris et une prédiction du modèle rechargé. Dans le pipeline, cela se passe dans le conteneur de test jetable ; en lançant pytest directement en local, `model/churn.pkl` est réécrit.
 
 Pour utiliser ensuite l'interface :
 
