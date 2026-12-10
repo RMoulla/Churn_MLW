@@ -9,7 +9,7 @@ data = pd.read_csv('data/customer_churn.csv')
 
 # 2. Séparer les informations clients et la cible à prédire
 X = data[['Age', 'Account_Manager', 'Years', 'Num_Sites']]
-y = data['Churn']
+y = data['Churn']   
 
 # 3. Standardiser les données puis entraîner une régression logistique
 model = make_pipeline(StandardScaler(), LogisticRegression())
