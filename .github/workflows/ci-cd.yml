@@ -29,7 +29,7 @@ jobs:
         run: |
           docker run -d --name churn-api -p 5000:5000 churn
           # Attendre que le serveur soit prêt, au maximum 30 secondes
-          curl --fail --retry 15 --retry-connrefused --retry-delay 1 --retry-max-time 30 --max-time 2 http://localhost:5000/ > /dev/null
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 --retry-max-time 30 --max-time 2 http://localhost:5000/ > /dev/null
           docker exec churn-api python api_test.py
 
       - name: Afficher les logs et arrêter le conteneur
