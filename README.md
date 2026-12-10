@@ -95,7 +95,7 @@ Le fichier `.github/workflows/ci-cd.yml` décrit les étapes automatiques :
 
 `api_test.py` reste un exercice manuel pour envoyer des requêtes à une application démarrée ; il n'est pas utilisé par le pipeline.
 
-Le pipeline se lance à chaque push sur `main` et à chaque pull request vers `main`. Sur une pull request, il teste sans publier. On peut aussi le lancer depuis **Actions → Tester et publier l'image Docker → Run workflow**.
+Le pipeline se lance uniquement à chaque push sur `main`. Les résultats sont visibles dans l'onglet **Actions** du dépôt.
 
 La connexion au registry utilise le `GITHUB_TOKEN` fourni automatiquement par GitHub et la permission `packages: write` du workflow. Aucun mot de passe n'est à ajouter au code.
 
@@ -114,4 +114,4 @@ Il s'agit de livraison continue : l'image est prête à être lancée. Le workfl
 
 ### Exercice
 
-Sur une branche, remplacer une prédiction attendue dans `test_app.py` par une mauvaise valeur, puis ouvrir une pull request. Observer le test rouge dans **Actions**, corriger la valeur et vérifier que le pipeline devient vert. Après fusion sur `main`, retrouver l'image dans **Packages**.
+Remplacer une prédiction attendue dans `test_app.py` par une mauvaise valeur, puis envoyer le changement sur `main`. Observer le test rouge dans **Actions** : l'image n'est pas publiée. Corriger la valeur et envoyer la correction sur `main`. Vérifier que le pipeline devient vert et retrouver l'image dans **Packages**.

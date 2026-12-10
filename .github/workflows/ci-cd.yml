@@ -3,9 +3,6 @@ name: Tester et publier l'image Docker
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,9 +22,8 @@ jobs:
       - name: Tester les routes Flask dans Docker
         run: docker run --rm churn python -m pytest -v test_app.py
 
-      # Publier seulement sur main, une fois les tests réussis
+      # Publier une fois les tests réussis
       - name: Publier l'image testée sur GitHub Container Registry
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
