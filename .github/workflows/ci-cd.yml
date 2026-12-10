@@ -16,10 +16,10 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Construire l'image
-        run: docker build -t ghcr.io/rmoulla/churn_mlw:latest .
+        run: docker build -t churn .
 
       - name: Tester l'image
-        run: docker run --rm ghcr.io/rmoulla/churn_mlw:latest python -m pytest -v tests/
+        run: docker run --rm churn python -m pytest -v tests/
 
       - name: Se connecter à GHCR
         env:
@@ -27,4 +27,6 @@ jobs:
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
       - name: Publier l'image
-        run: docker push ghcr.io/rmoulla/churn_mlw:latest
+        run: |
+          docker tag churn ghcr.io/rmoulla/churn_mlw:latest
+          docker push ghcr.io/rmoulla/churn_mlw:latest
