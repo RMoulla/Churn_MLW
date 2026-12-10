@@ -11,7 +11,10 @@ clients = [
 
 # Envoyer chaque client à l'API sous forme de formulaire
 for client in clients:
-    response = requests.post(url, data=client)
+    response = requests.post(url, data=client, timeout=10)
+    # Une assertion échouée arrête le script et fait échouer le pipeline
+    assert response.status_code == 200
+    assert response.json()['churn_prediction'] in [0, 1]
     print('Client :', client)
     print('Code HTTP :', response.status_code)
     print('Prédiction :', response.json())

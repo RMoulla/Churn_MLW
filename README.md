@@ -47,11 +47,12 @@ Dans un second terminal :
 
 ```bash
 curl -X POST http://127.0.0.1:5000/predict \
-  -H 'Content-Type: application/json' \
-  -d '{"Age":42,"Account_Manager":0,"Years":7.22,"Num_Sites":8}'
+  -d 'Age=42&Account_Manager=0&Years=7.22&Num_Sites=8'
 ```
 
-La réponse est un JSON : `{"churn":0}` ou `{"churn":1}`.
+La réponse est un JSON : `{"churn_prediction":0}` ou `{"churn_prediction":1}`.
+
+On peut aussi ouvrir `http://127.0.0.1:5000/` pour utiliser le formulaire, ou lancer `python api_test.py` pour envoyer deux requêtes.
 
 Le code suppose que la requête contient les quatre champs numériques de l'exemple. Il est volontairement limité à un exercice local. Arrêter Flask avec Ctrl+C et le redémarrer après un nouvel entraînement. Charger uniquement le modèle fourni ou créé par votre script.
 
@@ -61,3 +62,54 @@ Le code suppose que la requête contient les quatre champs numériques de l'exem
 2. Démarrer Flask et envoyer la requête d'exemple.
 3. Modifier `Years` et `Num_Sites`, puis renvoyer la requête.
 4. Expliquer le rôle de `train.py`, du fichier `.pkl` et de `app.py`.
+
+## 5. Construire et tester avec Docker
+
+Dans Codespaces, Docker est disponible dans le terminal. Sur votre ordinateur, Docker doit être installé et démarré.
+
+```bash
+docker build -t churn .
+docker run --rm churn python -m pytest -v test_app.py
+docker run -d --name churn-api -p 5000:5000 churn
+docker exec churn-api python api_test.py
+```
+
+Ouvrir le port 5000 depuis l'onglet **Ports** de Codespaces pour voir l'interface. Pour arrêter le conteneur après l'exercice :
+
+```bash
+docker stop churn-api
+docker rm churn-api
+```
+
+Le `Dockerfile` embarque le modèle déjà entraîné et lance Flask avec Gunicorn, sans mode debug. Pour garder ce TP simple, l'image contient également pytest et les scripts de test.
+
+## 6. Comprendre le pipeline GitHub Actions
+
+Le fichier `.github/workflows/ci-cd.yml` décrit les étapes automatiques :
+
+1. Récupérer le code du dépôt.
+2. Construire l'image Docker.
+3. Exécuter `test_app.py` dans un conteneur : la page doit répondre et les deux profils connus doivent donner les prédictions attendues.
+4. Démarrer le serveur dans Docker puis exécuter `api_test.py` dans ce conteneur pour vérifier les vraies requêtes HTTP.
+5. Si tout réussit sur `main`, publier cette même image sur GitHub Container Registry (GHCR).
+
+Le pipeline se lance à chaque push sur `main` et à chaque pull request vers `main`. Sur une pull request, il teste sans publier. On peut aussi le lancer depuis **Actions → Tester et publier l'image Docker → Run workflow**.
+
+La connexion au registry utilise le `GITHUB_TOKEN` fourni automatiquement par GitHub et la permission `packages: write` du workflow. Aucun mot de passe n'est à ajouter au code.
+
+Deux tags sont publiés : `ghcr.io/rmoulla/churn_mlw:latest` et un tag avec l'identifiant du commit. Le tag du commit permet de retrouver une version précise.
+
+Pour lancer l'image publiée :
+
+```bash
+docker pull ghcr.io/rmoulla/churn_mlw:latest
+docker run --rm -p 5000:5000 ghcr.io/rmoulla/churn_mlw:latest
+```
+
+Si le package est privé, une connexion à GHCR avec un compte autorisé est nécessaire avant le téléchargement. La publication ne change pas automatiquement sa visibilité.
+
+Il s'agit de livraison continue : l'image est prête à être lancée. Le workflow ne déploie pas de serveur permanent.
+
+### Exercice
+
+Sur une branche, remplacer une prédiction attendue dans `test_app.py` par une mauvaise valeur, puis ouvrir une pull request. Observer le test rouge dans **Actions**, corriger la valeur et vérifier que le pipeline devient vert. Après fusion sur `main`, retrouver l'image dans **Packages**.

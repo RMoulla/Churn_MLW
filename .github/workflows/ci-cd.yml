@@ -1,0 +1,52 @@
+name: Tester et publier l'image Docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Construire l'image une seule fois
+        run: docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t churn .
+
+      - name: Tester les routes Flask dans Docker
+        run: docker run --rm churn python -m pytest -v test_app.py
+
+      - name: Démarrer l'application et tester les requêtes HTTP
+        run: |
+          docker run -d --name churn-api -p 5000:5000 churn
+          # Attendre que le serveur soit prêt, au maximum 30 secondes
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 --retry-max-time 30 --max-time 2 http://localhost:5000/ > /dev/null
+          docker exec churn-api python api_test.py
+
+      - name: Afficher les logs et arrêter le conteneur
+        if: always()
+        run: |
+          docker logs churn-api || true
+          docker rm -f churn-api || true
+
+      # Publier seulement sur main, une fois les tests réussis
+      - name: Publier l'image testée sur GitHub Container Registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag churn "$IMAGE:$GITHUB_SHA"
+          docker tag churn "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
