@@ -1,4 +1,3 @@
-import pytest
 from app import app
 
 
@@ -8,14 +7,12 @@ def test_home():
     assert b'<form' in response.data
 
 
-# Deux profils connus permettent de vérifier les deux résultats possibles
-@pytest.mark.parametrize('num_sites, expected', [(8, 0), (15, 1)])
-def test_predict(num_sites, expected):
+def test_predict():
     response = app.test_client().post('/predict', data={
         'Age': 42,
         'Account_Manager': 0,
         'Years': 7.22,
-        'Num_Sites': num_sites
+        'Num_Sites': 8
     })
     assert response.status_code == 200
-    assert response.get_json() == {'churn_prediction': expected}
+    assert response.get_json() == {'churn_prediction': 0}

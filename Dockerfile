@@ -6,7 +6,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py api_test.py test_app.py ./
+COPY app.py train.py api_test.py ./
+COPY tests/ tests/
+COPY data/ data/
 COPY model/ model/
 COPY templates/ templates/
 

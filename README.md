@@ -69,10 +69,15 @@ Dans Codespaces, Docker est disponible dans le terminal. Sur votre ordinateur, D
 
 ```bash
 docker build -t churn .
-docker run --rm churn python -m pytest -v test_app.py
+docker run --rm churn python -m pytest -v tests/
 ```
 
-Les tests utilisent `app.test_client()` : Flask traite les requêtes directement en mémoire, sans démarrer de serveur ni ouvrir de port.
+Le répertoire `tests/` contient quatre tests :
+
+- `tests/test_app.py` : vérifier l'affichage du formulaire et la réponse de prédiction.
+- `tests/test_train.py` : vérifier que `train.py` sauvegarde une régression logistique entraînée sur quatre variables, puis que le modèle rechargé prédit les résultats attendus.
+
+Les tests de l'application utilisent `app.test_client()`, sans démarrer de serveur ni ouvrir de port. Les tests de l'entraînement exécutent `train.py` dans un dossier temporaire : le modèle du projet n'est pas écrasé. La fixture pytest prépare ce dossier avant chaque test d'entraînement.
 
 Pour utiliser ensuite l'interface :
 
@@ -90,7 +95,7 @@ Le fichier `.github/workflows/ci-cd.yml` décrit les étapes automatiques :
 
 1. Récupérer le code du dépôt.
 2. Construire l'image Docker.
-3. Exécuter `test_app.py` avec pytest dans Docker, sans serveur : vérifier la page et les prédictions de deux profils connus.
+3. Exécuter les quatre tests du répertoire `tests/` avec pytest dans Docker, sans serveur.
 4. Si tout réussit sur `main`, publier cette même image sur GitHub Container Registry (GHCR).
 
 `api_test.py` reste un exercice manuel pour envoyer des requêtes à une application démarrée ; il n'est pas utilisé par le pipeline.
@@ -114,4 +119,4 @@ Il s'agit de livraison continue : l'image est prête à être lancée. Le workfl
 
 ### Exercice
 
-Remplacer une prédiction attendue dans `test_app.py` par une mauvaise valeur, puis envoyer le changement sur `main`. Observer le test rouge dans **Actions** : l'image n'est pas publiée. Corriger la valeur et envoyer la correction sur `main`. Vérifier que le pipeline devient vert et retrouver l'image dans **Packages**.
+Remplacer une prédiction attendue dans `tests/test_app.py` par une mauvaise valeur, puis envoyer le changement sur `main`. Observer le test rouge dans **Actions** : l'image n'est pas publiée. Corriger la valeur et envoyer la correction sur `main`. Vérifier que le pipeline devient vert et retrouver l'image dans **Packages**.

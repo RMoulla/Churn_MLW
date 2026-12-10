@@ -19,8 +19,8 @@ jobs:
       - name: Construire l'image une seule fois
         run: docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t churn .
 
-      - name: Tester les routes Flask dans Docker
-        run: docker run --rm churn python -m pytest -v test_app.py
+      - name: Exécuter les quatre tests dans Docker
+        run: docker run --rm churn python -m pytest -v tests/
 
       # Publier une fois les tests réussis
       - name: Publier l'image testée sur GitHub Container Registry
