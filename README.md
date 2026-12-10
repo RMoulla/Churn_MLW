@@ -70,16 +70,17 @@ Dans Codespaces, Docker est disponible dans le terminal. Sur votre ordinateur, D
 ```bash
 docker build -t churn .
 docker run --rm churn python -m pytest -v test_app.py
-docker run -d --name churn-api -p 5000:5000 churn
-docker exec churn-api python api_test.py
 ```
 
-Ouvrir le port 5000 depuis l'onglet **Ports** de Codespaces pour voir l'interface. Pour arrêter le conteneur après l'exercice :
+Les tests utilisent `app.test_client()` : Flask traite les requêtes directement en mémoire, sans démarrer de serveur ni ouvrir de port.
+
+Pour utiliser ensuite l'interface :
 
 ```bash
-docker stop churn-api
-docker rm churn-api
+docker run --rm -p 5000:5000 churn
 ```
+
+Ouvrir le port 5000 depuis l'onglet **Ports** de Codespaces. Arrêter l'application avec Ctrl+C.
 
 Le `Dockerfile` embarque le modèle déjà entraîné et lance Flask avec Gunicorn, sans mode debug. Pour garder ce TP simple, l'image contient également pytest et les scripts de test.
 
@@ -89,9 +90,10 @@ Le fichier `.github/workflows/ci-cd.yml` décrit les étapes automatiques :
 
 1. Récupérer le code du dépôt.
 2. Construire l'image Docker.
-3. Exécuter `test_app.py` dans un conteneur : la page doit répondre et les deux profils connus doivent donner les prédictions attendues.
-4. Démarrer le serveur dans Docker puis exécuter `api_test.py` dans ce conteneur pour vérifier les vraies requêtes HTTP.
-5. Si tout réussit sur `main`, publier cette même image sur GitHub Container Registry (GHCR).
+3. Exécuter `test_app.py` avec pytest dans Docker, sans serveur : vérifier la page et les prédictions de deux profils connus.
+4. Si tout réussit sur `main`, publier cette même image sur GitHub Container Registry (GHCR).
+
+`api_test.py` reste un exercice manuel pour envoyer des requêtes à une application démarrée ; il n'est pas utilisé par le pipeline.
 
 Le pipeline se lance à chaque push sur `main` et à chaque pull request vers `main`. Sur une pull request, il teste sans publier. On peut aussi le lancer depuis **Actions → Tester et publier l'image Docker → Run workflow**.
 
